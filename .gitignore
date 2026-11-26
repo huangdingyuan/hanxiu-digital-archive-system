@@ -22,4 +22,10 @@ backend/uploads/
 
 # 本地环境变量（含本机端口等私有配置）
 .env
+
+# 论文与课题资料（不上传）
+docs/
+*.docx
+seal_clean.png
+dist.zip
 dist.zip
