@@ -1,0 +1,99 @@
+name: hanxiu-archive
+
+# ===== 服务器部署专用 compose =====
+# 与本地版差异：
+#   1. MySQL 不再做任何宿主机端口映射（仅容器网络内部可访问，杜绝公网暴露）
+#   2. 敏感变量不设兜底默认值，缺失时启动即报错，避免静默使用弱密码
+#   3. 首次启动会自动建库、播种演示数据、下载并加载 BGE 嵌入模型（约 5-10 分钟）
+
+# 统一日志轮转，避免容器日志无限增长占满磁盘
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hanxiu-mysql
+    restart: unless-stopped
+    environment:
+      # :? 语法 = 未在 .env 配置时直接报错，拒绝启动
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 中配置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-hanxiu_archive}
+      TZ: ${TZ:-Asia/Shanghai}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # 注意：服务器版不配置 ports，数据库只能被 backend 容器访问
+    # 如需临时排查数据库，用：docker exec -it hanxiu-mysql mysql -uroot -p
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+      start_period: 30s
+    logging: *default-logging
+
+  backend:
+    build: ./backend
+    container_name: hanxiu-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: ${DB_NAME:-hanxiu_archive}
+      UPLOAD_DIR: /app/uploads
+      HF_HOME: /app/models/hf
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+      ANONYMIZED_TELEMETRY: "False"
+      # 容器默认 UTC，显式指定东八区，避免日志/档案时间差 8 小时
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/app/rag/kb_store:/app/app/rag/kb_store
+      - hf_cache:/app/models/hf
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      # 首次启动需下载并加载 BGE 模型，预留足够的预热时间
+      start_period: 180s
+    logging: *default-logging
+
+  frontend:
+    build: ./frontend
+    container_name: hanxiu-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # 仅监听本机回环，由宝塔 Nginx 反代 80/443 到此端口
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging: *default-logging
+
+volumes:
+  mysql_data:
+  hf_cache:

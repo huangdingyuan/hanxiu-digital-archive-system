@@ -1,0 +1,91 @@
+name: hanxiu-archive
+
+# 统一日志轮转，避免容器日志无限增长占满磁盘
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hanxiu-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-hanxiu2026}
+      MYSQL_DATABASE: ${DB_NAME:-hanxiu_archive}
+      TZ: ${TZ:-Asia/Shanghai}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+      start_period: 30s
+    logging: *default-logging
+
+  backend:
+    build: ./backend
+    container_name: hanxiu-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-hanxiu2026}
+      DB_NAME: ${DB_NAME:-hanxiu_archive}
+      UPLOAD_DIR: /app/uploads
+      HF_HOME: /app/models/hf
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+      ANONYMIZED_TELEMETRY: "False"
+      # 容器默认 UTC，显式指定东八区，避免日志/档案时间差 8 小时
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/app/rag/kb_store:/app/app/rag/kb_store
+      - hf_cache:/app/models/hf
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      # 首次启动需下载并加载 BGE 模型，预留足够的预热时间
+      start_period: 180s
+    logging: *default-logging
+
+  frontend:
+    build: ./frontend
+    container_name: hanxiu-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging: *default-logging
+
+volumes:
+  mysql_data:
+  hf_cache:

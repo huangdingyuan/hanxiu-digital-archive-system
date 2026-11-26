@@ -1,0 +1,395 @@
+/* =========================================================
+   非遗数字档案 · 博物典藏风格
+   宣纸米黄底 · 炭灰文字 · 暗墨绿 + 古铜金强调
+   ========================================================= */
+
+:root {
+  /* —— 背景 —— */
+  --hx-bg:         #f5efe1;   /* 宣纸米黄 主背景 */
+  --hx-bg-deep:    #ede5d1;   /* 深一档米黄 次级面板 */
+  --hx-bg-paper:   #fffdf7;   /* 近白 卡片/画布 */
+  --hx-bg-ink:     #3f4944;   /* 暗墨绿 深色区/Footer */
+
+  /* —— 文字（炭灰系） —— */
+  --hx-text:       #2c2c2c;   /* 主文字 炭灰 */
+  --hx-text-2:     #5a5a54;   /* 次文字 */
+  --hx-text-3:     #8a8a82;   /* 弱文字 */
+  --hx-text-on-ink:#e8e5dc;   /* 墨绿底上的浅字 */
+
+  /* —— 强调色（暗墨绿 / 古铜金） —— */
+  --hx-ink-deep:   #3f4944;   /* 暗墨绿 深 */
+  --hx-ink:        #4a554f;   /* 暗墨绿 主强调 / 按钮 */
+  --hx-ink-soft:   #6a776f;   /* 暗墨绿 柔态 */
+  --hx-gold:       #b59454;   /* 古铜金 次强调 / 装饰线 */
+  --hx-gold-light: #c9ad6f;   /* 浅古铜 亮态 */
+
+  /* —— 分割线 / 边框 —— */
+  --hx-line:       #dcd3c0;   /* 细分割线 */
+  --hx-line-soft:  #ebe4d3;   /* 更柔分割线 */
+  --hx-line-gold:  #c9ad6f55; /* 古铜金半透明细边 */
+
+  /* —— 阴影 —— */
+  --hx-shadow-sm:  0 1px 4px rgba(63, 73, 68, 0.06);
+  --hx-shadow-md:  0 4px 16px rgba(63, 73, 68, 0.08);
+  --hx-shadow-lg:  0 12px 36px rgba(63, 73, 68, 0.14);
+
+  /* —— 圆角 / 动效（统一节奏） —— */
+  --hx-radius-sm:  4px;
+  --hx-radius-md:  8px;
+  --hx-radius-lg:  12px;
+  --hx-ease:       cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* —— Element Plus 主题变量 —— */
+  --el-color-primary:            #4a554f;  /* 暗墨绿 */
+  --el-color-primary-light-3:    #6a776f;
+  --el-color-primary-light-5:    #959f97;
+  --el-color-primary-light-7:    #c0c6be;
+  --el-color-primary-light-8:    #d7dbd2;
+  --el-color-primary-light-9:    #eeefe6;
+  --el-color-primary-dark-2:     #3f4944;
+  /* 覆盖 info / warning 保留含义但降饱和 */
+  --el-color-warning:            #b59454;  /* 古铜金 */
+  --el-color-success:            #6f7d72;
+  --el-color-danger:             #8a5c4a;  /* 低饱和赭红 不鲜艳 */
+}
+
+/* —— Element Plus 覆盖（局部 · 不使用 !important 泛滥） —— */
+.el-button--primary {
+  background-color: var(--hx-ink);
+  border-color: var(--hx-ink);
+}
+.el-button--primary:hover {
+  background-color: var(--hx-ink-soft);
+  border-color: var(--hx-ink-soft);
+}
+.el-button--primary.plain {
+  background-color: transparent;
+  color: var(--hx-ink);
+  border-color: var(--hx-line);
+}
+.el-button--primary.plain:hover {
+  color: var(--hx-gold);
+  border-color: var(--hx-gold);
+}
+.el-tag {
+  border-radius: 4px;
+}
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  box-shadow: 0 0 0 1px var(--hx-line) inset !important;
+  border-radius: 6px;
+}
+.el-input__wrapper:hover,
+.el-textarea__inner:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--hx-gold) inset !important;
+}
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--hx-ink) inset !important;
+}
+.el-table {
+  --el-table-border-color: var(--hx-line-soft);
+  --el-table-header-bg-color: var(--hx-bg-deep);
+  --el-table-row-hover-bg-color: #f0ebdc;
+  --el-table-bg-color: var(--hx-bg-paper);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.el-dialog {
+  border-radius: 10px;
+  overflow: hidden;
+}
+.el-dialog__header {
+  border-bottom: 1px solid var(--hx-line-soft);
+  padding-bottom: 14px;
+}
+.el-pagination.is-background .btn-next,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .el-pager li {
+  background-color: var(--hx-bg-deep);
+  color: var(--hx-text-2);
+  border-radius: 4px;
+  min-width: 32px;
+}
+.el-pagination.is-background .el-pager li.is-active {
+  background-color: var(--hx-ink);
+  color: #fff;
+}
+.el-menu {
+  border-right-color: var(--hx-line-soft) !important;
+}
+
+/* —— 全局基础 —— */
+* { box-sizing: border-box; }
+
+html, body, #app { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'PingFang SC', 'Noto Serif SC', 'Source Han Serif SC',
+               'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--hx-bg);
+  color: var(--hx-text);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.2px;
+}
+
+a { text-decoration: none; color: var(--hx-ink); transition: color .15s; }
+a:hover { color: var(--hx-gold); }
+
+.page-card {
+  background: var(--hx-bg-paper);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: var(--hx-shadow-sm);
+  border: 1px solid var(--hx-line-soft);
+}
+
+.muted { color: var(--hx-text-3); font-size: 13px; }
+
+/* 细分割线 装饰 */
+.hx-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hx-gold-light) 50%, transparent);
+  margin: 16px 0;
+}
+
+/* 古铜金边印章式标记 */
+.hx-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--hx-gold);
+  color: var(--hx-gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  border-radius: 2px;
+  background: rgba(181, 148, 84, 0.06);
+}
+
+/* —— 滚动条（低饱和米） —— */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d3ccb8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #bfb59c; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* =========================================================
+   全局微调层（只打磨细节，不改布局）
+   ========================================================= */
+
+/* —— 文字选中态：古铜金淡底 —— */
+::selection {
+  background: rgba(181, 148, 84, 0.25);
+  color: var(--hx-text);
+}
+
+/* —— 卡片 hover 微上浮（纸感呼吸） —— */
+.page-card,
+.el-card {
+  transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease;
+}
+.page-card:hover {
+  box-shadow: var(--hx-shadow-md);
+  border-color: var(--hx-line);
+}
+.el-card {
+  border-radius: 10px;
+  border-color: var(--hx-line-soft);
+}
+.el-card:hover {
+  box-shadow: var(--hx-shadow-md);
+}
+
+/* —— 按钮：统一过渡 + 按下反馈 —— */
+.el-button {
+  transition: background-color .2s ease, border-color .2s ease,
+              color .2s ease, box-shadow .2s ease, transform .1s ease;
+}
+.el-button:active {
+  transform: translateY(1px);
+}
+.el-button.is-disabled {
+  opacity: .55;
+}
+
+/* —— 表格细节：表头字色加重、行过渡 —— */
+.el-table th.el-table__cell {
+  color: var(--hx-text-2);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.el-table td.el-table__cell {
+  transition: background-color .15s ease;
+}
+
+/* —— 弹层统一：圆角 + 柔和边框 + 淡阴影 —— */
+.el-popper.is-light,
+.el-select-dropdown,
+.el-dropdown-menu,
+.el-picker-panel {
+  border-radius: 8px;
+  border-color: var(--hx-line-soft);
+  box-shadow: var(--hx-shadow-md);
+}
+
+/* —— 对话框：更柔和的入场阴影 —— */
+.el-dialog {
+  box-shadow: var(--hx-shadow-lg);
+}
+
+/* —— ElMessage / MessageBox 圆角对齐 —— */
+.el-message {
+  border-radius: 8px;
+  border-color: var(--hx-line-soft);
+}
+
+/* —— 缩略图 / 头像：统一柔角 —— */
+.el-image {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.el-image img {
+  transition: transform .3s ease;
+}
+.el-image:hover img {
+  transform: scale(1.03);
+}
+
+/* —— 标签：淡金描边 hover —— */
+.el-tag {
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+
+/* —— 表单 label 弱化一个层级 —— */
+.el-form-item__label {
+  color: var(--hx-text-2);
+}
+
+/* —— 键盘导航焦点环（可访问性） —— */
+:focus-visible {
+  outline: 2px solid rgba(181, 148, 84, 0.5);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   全局打磨层 v2（视觉节奏统一 + 细节质感）
+   ========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 宣纸底纹：极淡的纤维感，避免大面积纯色发闷 */
+body {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(181, 148, 84, 0.045), transparent 42%),
+    radial-gradient(circle at 84% 78%, rgba(74, 85, 79, 0.035), transparent 46%);
+  background-attachment: fixed;
+}
+
+/* —— 页签：去粗底边，改古铜金滑动指示 —— */
+.el-tabs__header .el-tabs__nav-wrap::after {
+  height: 1px;
+  background-color: var(--hx-line-soft);
+}
+.el-tabs__item {
+  color: var(--hx-text-2);
+  font-weight: 400;
+  letter-spacing: 1px;
+  transition: color .2s var(--hx-ease);
+}
+.el-tabs__item:hover {
+  color: var(--hx-ink);
+}
+.el-tabs__item.is-active {
+  color: var(--hx-ink);
+  font-weight: 600;
+}
+.el-tabs__active-bar {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hx-gold), var(--hx-gold-light));
+}
+
+/* —— 表格：斑马纹极淡 + 表头分隔更克制 —— */
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: #faf6ec;
+}
+.el-table th.el-table__cell {
+  background-color: var(--hx-bg-deep);
+}
+.el-table__empty-text {
+  color: var(--hx-text-3);
+  letter-spacing: 1px;
+}
+
+/* —— 空状态：文案弱化，插画降饱和 —— */
+.el-empty__description p {
+  color: var(--hx-text-3);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.el-empty__image svg {
+  opacity: .8;
+}
+
+/* —— 抽屉 / 消息提示：圆角与纸色统一 —— */
+.el-drawer {
+  border-radius: var(--hx-radius-lg) 0 0 var(--hx-radius-lg);
+}
+.el-drawer__header {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hx-line-soft);
+  color: var(--hx-text);
+  font-weight: 600;
+}
+.el-message-box {
+  border-radius: var(--hx-radius-lg);
+  border-color: var(--hx-line-soft);
+}
+.el-notification {
+  border-radius: var(--hx-radius-md);
+  border-color: var(--hx-line-soft);
+}
+
+/* —— 加载遮罩：贴合纸底，不用刺眼纯白 —— */
+.el-loading-mask {
+  background-color: rgba(255, 253, 247, 0.82);
+  backdrop-filter: blur(1px);
+}
+
+/* —— 分页：当前页圆角与金线呼应 —— */
+.el-pagination.is-background .el-pager li.is-active {
+  box-shadow: inset 0 0 0 1px rgba(201, 173, 111, 0.55);
+}
+
+/* —— 路由切换过渡：轻微上浮淡入，不打断阅读 —— */
+.page-fade-enter-active {
+  transition: opacity .28s var(--hx-ease), transform .28s var(--hx-ease);
+}
+.page-fade-leave-active {
+  transition: opacity .16s ease;
+}
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-fade-leave-to {
+  opacity: 0;
+}
+
+/* —— 尊重系统「减少动态效果」设置 —— */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+

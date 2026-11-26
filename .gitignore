@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 构建产物
+frontend/dist/
+backend/app/static/
+
+# 运行时数据
+backend/uploads/
+*.log
+
+# 编辑器/系统
+.trae/
+.screenshots/
+.idea/
+.vscode/
+.DS_Store
+
+# 本地环境变量（含本机端口等私有配置）
+.env
+dist.zip
